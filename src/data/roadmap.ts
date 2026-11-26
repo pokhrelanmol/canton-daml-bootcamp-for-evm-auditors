@@ -1,0 +1,95 @@
+import { CourseDayMeta } from "@/types/course";
+
+export const COURSE_ROADMAP: CourseDayMeta[] = [
+  {
+    day: 1,
+    slug: "day-1-canton-architecture",
+    title: "Canton Network: The Essential Mental Model",
+    shortTitle: "Canton Essentials",
+    duration: "29 min",
+    sourceFile: "02-curriculum/day1-canton-architecture.md",
+    status: "available",
+    evmBridge: "Public global state vs. private views, Validators, and Synchronizers",
+    summary:
+      "A beginner-first mental model: why Canton exists, the three architectural layers, one transaction in four beats, who sees what, and the first three audit questions.",
+    chunksCount: 5,
+  },
+  {
+    day: 2,
+    slug: "day-2-daml-templates-utxo",
+    title: "Daml Templates, UTXO State & Immutability",
+    shortTitle: "Daml Templates & UTXO",
+    duration: "20 min",
+    sourceFile: "02-curriculum/day2-daml-language.md + Iou.daml",
+    status: "coming-soon",
+    evmBridge: "mapping(address => uint256) vs. immutable Active Contract Set (ACS)",
+    summary:
+      "Templates, create and archive lifecycles, ensure invariants, and a walkthrough of Iou.daml.",
+    chunksCount: 5,
+  },
+  {
+    day: 3,
+    slug: "day-3-signatories-choices-audit",
+    title: "Signatories, Controllers & VulnerableVault",
+    shortTitle: "Authorization & Choices",
+    duration: "20 min",
+    sourceFile: "02-curriculum/day2-daml-language.md + VulnerableVault.daml",
+    status: "coming-soon",
+    evmBridge: "onlyOwner and msg.sender vs. signatories, controllers, and choices",
+    summary:
+      "How the ledger enforces contract authority, followed by an audit exercise on VulnerableVault.daml.",
+    chunksCount: 5,
+  },
+  {
+    day: 4,
+    slug: "day-4-multi-party-workflows",
+    title: "Multi-Party Workflows: Propose-Accept & Atomic Swaps",
+    shortTitle: "Atomic Swaps & Patterns",
+    duration: "25 min",
+    sourceFile: "02-curriculum/day3-daml-advanced.md + AtomicSwap.daml",
+    status: "coming-soon",
+    evmBridge: "approve/transferFrom and escrow vs. Propose-Accept and DvP",
+    summary:
+      "Why you cannot force another party to sign a contract in Daml, how Propose-Accept handles consent, and what breaks in VulnerableSwap.daml.",
+    chunksCount: 5,
+  },
+  {
+    day: 5,
+    slug: "day-5-subtransaction-privacy",
+    title: "Sub-Transaction Privacy, Choice Observers & Divulgence",
+    shortTitle: "Privacy & Divulgence",
+    duration: "25 min",
+    sourceFile: "02-curriculum/day4-daml-privacy.md + Divulgence.daml",
+    status: "coming-soon",
+    evmBridge: "Public calldata and events vs. projected views, observers, and leaks",
+    summary:
+      "How Daml splits transaction subtrees across participants and where accidental data leaks hide in PrivacyAuditExercise.daml.",
+    chunksCount: 5,
+  },
+  {
+    day: 6,
+    slug: "day-6-canton-security-topology",
+    title: "Protocol Security: Topology, JWT Auth & Cross-Synchronizer Risk",
+    shortTitle: "Topology & Protocol Security",
+    duration: "25 min",
+    sourceFile: "02-curriculum/day5-canton-security.md + deployment-layer.md",
+    status: "coming-soon",
+    evmBridge: "Proxy admins and bridges vs. topology transactions, reassignment, and ACS commitments",
+    summary:
+      "Auditing the layer underneath Daml: party hosting permissions, package vetting, commitment intervals, and reassignment authority.",
+    chunksCount: 5,
+  },
+  {
+    day: 7,
+    slug: "day-7-vulnerabilities-capstone",
+    title: "Daml Vulnerability Patterns & VulnerableTreasury Capstone",
+    shortTitle: "Vulns & Capstone Audit",
+    duration: "30 min",
+    sourceFile: "02-curriculum/day6-vulns-and-tools.md + VulnerableTreasury.daml",
+    status: "coming-soon",
+    evmBridge: "Solidity audit checklist vs. Canton and Daml security review",
+    summary:
+      "Common Daml vulnerability classes, a full review of VulnerableTreasury.daml, and a deployment audit checklist.",
+    chunksCount: 6,
+  },
+];
