@@ -11,7 +11,7 @@ export const COURSE_ROADMAP: CourseDayMeta[] = [
     status: "available",
     evmBridge: "Public global state vs. private views, Validators, and Synchronizers",
     summary:
-      "A beginner-first mental model: why Canton exists, the three architectural layers, one transaction in four beats, who sees what, and the first three audit questions.",
+      "Follow a bond trade to learn why Canton exists, how its components fit together, how a transaction progresses, and who can see the result.",
     chunksCount: 5,
   },
   {

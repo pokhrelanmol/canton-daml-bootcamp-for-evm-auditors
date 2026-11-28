@@ -20,7 +20,7 @@ export const CANTON_CONCEPTS = {
   damlLf: {
     label: "Daml-LF",
     plainEnglish:
-      "The small compiled form of Daml that validators execute. You write Daml; the compiler produces Daml-LF, similar to source code compiling to bytecode.",
+      "The compiled form of Daml that participant nodes execute, similar to how Solidity source compiles to EVM bytecode.",
     href: "https://docs.canton.network/appdev/reference/daml-lf-reference",
   },
   party: {
@@ -36,10 +36,16 @@ export const CANTON_CONCEPTS = {
     href: "https://docs.canton.network/appdev/deep-dives/privacy-model#stakeholder-consensus-and-privacy",
   },
   validator: {
-    label: "Validator (Participant Node)",
+    label: "Validator",
     plainEnglish:
-      "The server that hosts parties, stores their private ledger view, executes Daml-LF, and validates transactions affecting them.",
-    href: "https://docs.canton.network/appdev/modules/m2-network-architecture#validators",
+      "A Canton Network deployment that bundles a participant node with application services.",
+    href: "https://docs.canton.network/overview/reference/validator-node-components",
+  },
+  participantNode: {
+    label: "Participant node",
+    plainEnglish:
+      "The Canton runtime that hosts Parties, executes Daml-LF, and stores the ledger data its hosted Parties can see.",
+    href: "https://docs.canton.network/overview/reference/validator-node-components#canton-participant",
   },
   synchronizer: {
     label: "Synchronizer",
@@ -56,14 +62,14 @@ export const CANTON_CONCEPTS = {
   mediator: {
     label: "Mediator",
     plainEnglish:
-      "The part of a synchronizer that collects confirmations from the affected validators and coordinates approve or reject.",
+      "The part of a Synchronizer that collects required confirmations and issues a verdict.",
     href: "https://docs.canton.network/overview/understand/glossary#mediator",
   },
   consensus: {
-    label: "Scoped transaction agreement",
+    label: "Transaction confirmation",
     plainEnglish:
-      "Only affected validators validate their permitted views; the synchronizer orders messages and coordinates one consistent approve-or-reject result.",
-    href: "https://docs.canton.network/appdev/modules/m2-network-architecture#high-level-architecture",
+      "Required participant nodes check the views they receive and respond to the Mediator. The Mediator uses those responses to issue a verdict.",
+    href: "https://docs.canton.network/overview/reference/smart-contract-consensus#confirmation-policies",
   },
   bftOrdering: {
     label: "BFT ordering",
@@ -80,8 +86,20 @@ export const CANTON_CONCEPTS = {
   transactionView: {
     label: "Transaction view",
     plainEnglish:
-      "The part of a transaction that a particular group of entitled Parties is allowed to see and validate.",
+      "The portion of a transaction disclosed to the participant nodes entitled to receive it.",
     href: "https://docs.canton.network/appdev/deep-dives/privacy-model#transaction-tree-decomposition",
+  },
+  actionConsequences: {
+    label: "Visibility of action consequences",
+    plainEnglish:
+      "A Party that can see an action can also see the actions it produces, such as contract creation or archival.",
+    href: "https://docs.canton.network/overview/learn/privacy-model#principle-2-parties-who-see-an-action-see-its-consequences",
+  },
+  immutability: {
+    label: "Contract immutability",
+    plainEnglish:
+      "A contract’s fields stay fixed. A change to a holding can archive the old contract and create a replacement.",
+    href: "https://docs.canton.network/overview/understand/what-is-canton#daml-smart-contracts",
   },
   acs: {
     label: "Active Contract Set (ACS)",

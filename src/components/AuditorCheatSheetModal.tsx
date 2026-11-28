@@ -54,7 +54,7 @@ export function AuditorCheatSheetModal({ open, onClose }: AuditorCheatSheetModal
             <h3 className="font-semibold text-neutral-900">The three layers</h3>
             <ul className="mt-3 space-y-2 text-neutral-600">
               <li><ConceptLink concept="party" /> acts.</li>
-              <li><ConceptLink concept="validator" /> executes Daml-LF and stores private state.</li>
+              <li>A <ConceptLink concept="participantNode">participant node</ConceptLink> executes Daml-LF and stores private state.</li>
               <li><ConceptLink concept="synchronizer" /> coordinates ordering and confirmations.</li>
             </ul>
           </section>
@@ -62,7 +62,8 @@ export function AuditorCheatSheetModal({ open, onClose }: AuditorCheatSheetModal
           <section className="border-t border-neutral-100 pt-5">
             <h3 className="font-semibold text-neutral-900">One transaction</h3>
             <p className="mt-3 text-neutral-600">
-              Prepare locally. Order encrypted messages. Check with affected Parties. Commit once.
+              Prepare the update, order encrypted messages, and collect required confirmations.
+              On approval, archive Alice’s holding and activate Bob’s replacement.
             </p>
           </section>
 
@@ -80,8 +81,9 @@ export function AuditorCheatSheetModal({ open, onClose }: AuditorCheatSheetModal
             <h3 className="font-semibold text-neutral-900">First audit questions</h3>
             <ul className="mt-3 space-y-2 text-neutral-600">
               <li><strong className="text-neutral-900">Who can act?</strong> Review <ConceptLink concept="signatory">Signatories</ConceptLink>, <ConceptLink concept="controller">Controllers</ConceptLink>, and Choices.</li>
-              <li><strong className="text-neutral-900">Who can see?</strong> Review <ConceptLink concept="stakeholder">contract stakeholders</ConceptLink> and the <ConceptLink concept="controller">Controllers</ConceptLink> of relevant actions.</li>
+              <li><strong className="text-neutral-900">Who can see?</strong> Check who sees each action and <ConceptLink concept="actionConsequences">its consequences</ConceptLink>.</li>
               <li><strong className="text-neutral-900">Can the workflow finish safely?</strong> Trace completion, cancellation, timeout, and recovery paths.</li>
+              <li><strong className="text-neutral-900">Do assets add up?</strong> Check that an ordinary transfer preserves the quantity held.</li>
             </ul>
           </section>
 

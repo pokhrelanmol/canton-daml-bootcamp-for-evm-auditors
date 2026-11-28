@@ -71,9 +71,9 @@ const STEP1_QUIZ: QuizQuestion[] = [
     id: "essential-1-privacy",
     question: "Why would two banks choose Canton instead of putting the same trade on a public chain?",
     options: [
-      { id: "need-to-know", label: "Only entitled parties receive the transaction data they need." },
-      { id: "hidden", label: "The trade is hidden from both banks and can never be audited." },
-      { id: "central", label: "Every bank writes into one database controlled by a single company." },
+      { id: "hidden", label: "Every node receives the same encrypted trade and the banks share a decryption key off-chain." },
+      { id: "need-to-know", label: "The network delivers transaction data only to nodes entitled to receive it." },
+      { id: "central", label: "Each bank keeps a separate record and reconciles the trade off-chain." },
     ],
     correctId: "need-to-know",
     explanation:
@@ -88,9 +88,8 @@ export function Step1WhyCantonEssential({ onSolved }: { onSolved: () => void }) 
   return (
     <div className="space-y-8">
       <LessonHeader step={1} title="Why Canton exists">
-        Imagine Goldman sends a $100 million bond to JPMorgan while Citi runs infrastructure on the
-        same network. The banks need shared settlement, but Citi must not receive the private trade
-        data.
+        Imagine Alice sells Bob a $100 million bond while Citi runs infrastructure on the same
+        network. Alice and Bob need to settle the trade and keep its details private from Citi.
       </LessonHeader>
 
       <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6">
@@ -124,14 +123,14 @@ export function Step1WhyCantonEssential({ onSolved }: { onSolved: () => void }) 
 
         <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
           <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-center">
-            <p className="font-semibold text-neutral-900">Goldman</p>
+            <p className="font-semibold text-neutral-900">Alice</p>
             <p className="mt-1 text-sm text-neutral-500">Sends the bond</p>
           </div>
           <div className="text-center text-sm font-semibold text-neutral-500">
             {isCanton ? "Encrypted, private delivery" : "Public transaction"}
           </div>
           <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-center">
-            <p className="font-semibold text-neutral-900">JPMorgan</p>
+            <p className="font-semibold text-neutral-900">Bob</p>
             <p className="mt-1 text-sm text-neutral-500">Receives the bond</p>
           </div>
         </div>
@@ -170,130 +169,136 @@ export function Step1WhyCantonEssential({ onSolved }: { onSolved: () => void }) 
   );
 }
 
-type CoreActor = "party" | "validator" | "synchronizer";
-
 const STEP2_QUIZ: QuizQuestion[] = [
   {
-    id: "essential-2-execution",
-    question: "Which component executes Daml-LF and stores a Party's private ledger view?",
+    id: "essential-2-party",
+    question: "The trade contract lists Bob as the buyer. What does “Bob” identify?",
     options: [
-      { id: "validator", label: "The Validator (Participant Node) hosting that Party." },
-      { id: "sequencer", label: "The Sequencer inside the Synchronizer." },
-      { id: "party", label: "The Party identity itself." },
+      { id: "validator", label: "The participant node that hosts Bob's Party." },
+      { id: "sequencer", label: "The operator of the Synchronizer used for the trade." },
+      { id: "party", label: "Bob's Party, the ledger identity named in the contract." },
+    ],
+    correctId: "party",
+    explanation: "Buyer is Bob's role in this contract. Bob's Party is the ledger identity filling that role, and a participant node hosts that identity.",
+  },
+  {
+    id: "essential-2-execution",
+    question: "Alice's app submits the trade. Where does Canton first run its contract logic?",
+    options: [
+      { id: "validator", label: "The participant node hosting Alice's Party." },
+      { id: "sequencer", label: "The Synchronizer, when it orders the message." },
+      { id: "recipient", label: "Bob's participant node, when it receives the proposal." },
     ],
     correctId: "validator",
     explanation:
-      "The Validator hosts Parties, executes Daml-LF, and stores their private ledger view. The Synchronizer coordinates messages and outcomes.",
+      "Alice's participant node interprets the command first. Bob's node can then check its view when the proposal arrives.",
   },
   {
     id: "essential-2-daml-lf",
-    question: "As an application developer, what do you normally write directly?",
+    question: "What runs on Alice's participant node when she submits a Daml command?",
     options: [
-      { id: "daml", label: "Daml source code; the compiler produces Daml-LF." },
-      { id: "lf", label: "Raw Daml-LF instructions for every transaction." },
-      { id: "solidity", label: "Solidity that the Sequencer translates into Daml." },
+      { id: "source", label: "The original Daml source from the application repository." },
+      { id: "lf", label: "Daml-LF produced by compiling the Daml source." },
+      { id: "evm", label: "Transaction data interpreted as EVM bytecode." },
     ],
-    correctId: "daml",
+    correctId: "lf",
     explanation:
       "You write Daml. Daml-LF is the smaller compiled representation used internally for execution and APIs.",
   },
 ];
 
-export function Step2CoreCast({ onSolved }: { onSolved: () => void }) {
-  const [selected, setSelected] = useState<CoreActor>("party");
-
-  const content: Record<
-    CoreActor,
-    { name: string; question: string; icon: ReactNode; body: ReactNode; evm: string }
-  > = {
-    party: {
-      name: "Party",
-      question: "Who is acting?",
-      icon: <Users className="h-5 w-5" />,
-      body: (
-        <>
-          A <ConceptLink concept="party" /> is the logical person or organization named in contracts.
-          Alice, a bank treasury, and a regulator can each be a Party. It is not a private key or an
-          address with a public balance.
-        </>
-      ),
-      evm: "Closest intuition: an account identity, but represented through private contracts rather than one public account state.",
-    },
-    validator: {
-      name: "Validator",
-      question: "Where do code and state live?",
-      icon: <Server className="h-5 w-5" />,
-      body: (
-        <>
-          A <ConceptLink concept="validator" /> hosts Parties. It stores their private ledger view,
-          executes <ConceptLink concept="damlLf" />, and validates transactions affecting them.
-          Lower-level documentation may call it a Participant Node.
-        </>
-      ),
-      evm: "Closest intuition: RPC node plus execution client plus private database, but only for the Parties it hosts.",
-    },
-    synchronizer: {
-      name: "Synchronizer",
-      question: "How do Validators agree?",
-      icon: <Network className="h-5 w-5" />,
-      body: (
-        <>
-          A <ConceptLink concept="synchronizer" /> coordinates Validators. Its{" "}
-          <ConceptLink concept="sequencer" /> orders encrypted messages, while its{" "}
-          <ConceptLink concept="mediator" /> coordinates confirmations. It does not execute the Daml
-          contract or hold global application state.
-        </>
-      ),
-      evm: "There is no exact EVM equivalent. Think private message ordering plus a commit coordinator, not a block producer executing every contract.",
-    },
-  };
-
-  const actor = content[selected];
-
+function TradeArchitectureDiagram() {
   return (
-    <div className="space-y-8">
-      <LessonHeader step={2} title="Meet the three layers">
-        Keep one sentence in mind: <strong>Parties act, Validators execute, and the Synchronizer coordinates.</strong>{" "}
-        Everything else in Day 1 fits underneath those three layers.
-      </LessonHeader>
-
-      <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="grid gap-2 sm:grid-cols-3">
-          {(Object.keys(content) as CoreActor[]).map((id) => {
-            const item = content[id];
-            const active = selected === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSelected(id)}
-                className={
-                  active
-                    ? "rounded-xl border border-neutral-900 bg-neutral-900 p-4 text-left text-white"
-                    : "rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-left text-neutral-700 hover:border-neutral-400"
-                }
-              >
-                {item.icon}
-                <span className="mt-3 block text-base font-semibold">{item.name}</span>
-                <span className={active ? "mt-1 block text-sm text-neutral-300" : "mt-1 block text-sm text-neutral-500"}>
-                  {item.question}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-5 rounded-xl border border-neutral-200 p-5">
-          <div className="flex items-center gap-2 text-sky-700">
-            {actor.icon}
-            <h2 className="text-xl font-bold text-neutral-900">{actor.name}</h2>
+    <figure className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-6">
+      <figcaption className="mb-5 text-lg font-bold text-neutral-900">
+        How Alice and Bob connect to Canton
+      </figcaption>
+      <div className="grid grid-cols-2 gap-3 text-center sm:gap-6">
+        {[
+          { name: "Alice", role: "Seller" },
+          { name: "Bob", role: "Buyer" },
+        ].map(({ name, role }) => (
+          <div key={name} className="min-w-0">
+            <div className="rounded-xl border border-sky-200 bg-sky-50 px-2 py-3 text-sky-950">
+              <p className="text-sm">{name}’s Party</p>
+              <p className="mt-1 font-semibold">{role}</p>
+            </div>
+            <p className="flex flex-col items-center text-sm text-neutral-600">
+              <span aria-hidden="true" className="h-2 w-px bg-neutral-400" />
+              Hosted by
+              <span aria-hidden="true" className="h-2 w-px bg-neutral-400" />
+            </p>
+            <div className="rounded-xl border border-neutral-300 bg-neutral-50 px-2 py-3">
+              <p className="font-semibold text-neutral-900">{name}’s participant node</p>
+              <p className="mt-1 text-sm text-neutral-600">Contract execution and private state</p>
+            </div>
+            <p className="flex flex-col items-center text-sm text-neutral-600">
+              <span aria-hidden="true" className="h-2 w-px bg-neutral-400" />
+              Connects to
+              <span aria-hidden="true" className="h-2 w-px bg-neutral-400" />
+            </p>
           </div>
-          <p className="mt-3 text-base leading-relaxed text-neutral-700">{actor.body}</p>
-          <p className="mt-4 rounded-xl bg-neutral-50 p-4 text-sm leading-relaxed text-neutral-600">
-            <strong className="text-neutral-900">EVM bridge:</strong> {actor.evm}
-          </p>
+        ))}
+      </div>
+      <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-violet-950 sm:p-4">
+        <p className="text-center font-semibold">Shared Synchronizer</p>
+        <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:gap-4">
+          <div className="rounded-lg bg-white px-2 py-3">
+            <p className="font-semibold">Sequencer</p>
+            <p className="mt-1 text-sm">Orders and delivers messages</p>
+          </div>
+          <div className="rounded-lg bg-white px-2 py-3">
+            <p className="font-semibold">Mediator</p>
+            <p className="mt-1 text-sm">Collects confirmations and issues a verdict</p>
+          </div>
         </div>
       </div>
+    </figure>
+  );
+}
+
+export function Step2CoreCast({ onSolved }: { onSolved: () => void }) {
+  return (
+    <div className="space-y-8">
+      <LessonHeader step={2} title="Who does what in a Canton trade?">
+        Alice sells Bob the bond from Step 1. The trade contract names Alice as the seller and Bob
+        as the buyer. In this example, each has a separate server, and both servers connect to the
+        same Synchronizer.
+      </LessonHeader>
+
+      <TradeArchitectureDiagram />
+
+      <dl className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white px-5 sm:px-6">
+        <div className="space-y-2 py-5">
+          <dt className="text-lg font-semibold text-neutral-900">Party · Who does the contract name?</dt>
+          <dd className="leading-relaxed text-neutral-700">
+            A <ConceptLink concept="party" /> is a ledger identity. In this contract, Alice’s Party
+            fills the seller role and Bob’s Party fills the buyer role. The same Party can have a
+            different role in another contract. If you’re coming from Solidity, start with the
+            identity you’d put in a <code>buyer</code> field. Daml uses a <code>Party</code> value for
+            that identity.
+          </dd>
+        </div>
+        <div className="space-y-2 py-5">
+          <dt className="text-lg font-semibold text-neutral-900">Participant node · Where does the code run?</dt>
+          <dd className="leading-relaxed text-neutral-700">
+            Alice’s app sends a command to the <ConceptLink concept="participantNode">participant node</ConceptLink>{" "}
+            that hosts her Party. It runs Daml and prepares the transaction. Bob’s node receives
+            its own view. A node can host several Parties and keeps the ledger data they’re
+            entitled to see. A Canton Network <ConceptLink concept="validator">Validator</ConceptLink>{" "}
+            deployment includes a participant node and additional application services.
+          </dd>
+        </div>
+        <div className="space-y-2 py-5">
+          <dt className="text-lg font-semibold text-neutral-900">Synchronizer · How do the servers coordinate?</dt>
+          <dd className="leading-relaxed text-neutral-700">
+            Both participant nodes connect to the same <ConceptLink concept="synchronizer" /> for this
+            trade. Its <ConceptLink concept="sequencer" /> orders and delivers encrypted messages.
+            Its <ConceptLink concept="mediator" /> collects the required confirmations and issues the
+            approve-or-reject verdict.
+          </dd>
+        </div>
+      </dl>
 
       <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-5">
         <div className="flex items-center gap-2 text-base font-semibold text-violet-950">
@@ -301,14 +306,13 @@ export function Step2CoreCast({ onSolved }: { onSolved: () => void }) {
           Daml versus Daml-LF
         </div>
         <p className="mt-3 text-base leading-relaxed text-violet-950/80">
-          You write <ConceptLink concept="daml" />. The compiler turns it into{" "}
-          <ConceptLink concept="damlLf" />, a smaller core language Validators execute
-          deterministically. The rough EVM analogy is Solidity source becoming runtime bytecode.
-          You normally do not write or inspect Daml-LF on Day 1.
+          You write the contract in <ConceptLink concept="daml" />. The compiler produces{" "}
+          <ConceptLink concept="damlLf" />, which Alice’s participant node executes when her app submits
+          the command. Think Solidity source and compiled EVM bytecode.
         </p>
       </div>
 
-      <ConceptPrimer concepts={["party", "validator", "synchronizer", "daml", "damlLf"]} />
+      <VideoLauncherCard video={DAY1_VIDEOS.componentsOfCanton} />
       <DeepDive title="internal and externally signed Parties">
         <p>
           A Validator may submit on behalf of an internal Party. An{" "}
@@ -317,8 +321,6 @@ export function Step2CoreCast({ onSolved }: { onSolved: () => void }) {
           it is not required for the Day 1 transaction flow.
         </p>
       </DeepDive>
-      <KeyTakeaway>Parties act. Validators execute. Synchronizers coordinate.</KeyTakeaway>
-      <VideoLauncherCard video={DAY1_VIDEOS.componentsOfCanton} />
       <SectionQuiz questions={STEP2_QUIZ} onAllCorrect={onSolved} />
     </div>
   );
@@ -327,138 +329,103 @@ export function Step2CoreCast({ onSolved }: { onSolved: () => void }) {
 const TRANSACTION_PHASES = [
   {
     label: "Prepare",
-    actor: "Alice's Validator",
+    actor: "Alice's participant node",
     body: (
       <>
-        Alice&apos;s app sends a command through the <ConceptLink concept="ledgerApi" />. Her Validator
-        executes <ConceptLink concept="damlLf" /> locally and prepares the transaction effects.
+        Alice&apos;s app submits the transfer through the <ConceptLink concept="ledgerApi" />. Her
+        participant node runs <ConceptLink concept="damlLf" /> and prepares two proposed changes:
+        archive Alice’s holding and create a new holding for Bob.
       </>
     ),
-    evm: "Like local simulation before broadcast, except the Validator also has Alice's private contract state.",
   },
   {
     label: "Order",
     actor: "Sequencer",
     body: (
       <>
-        The transaction becomes encrypted messages. The <ConceptLink concept="sequencer" /> gives
-        them a consistent order and delivers each message without reading the trade contents.
+        Alice’s participant node sends encrypted views of the proposal. The{" "}
+        <ConceptLink concept="sequencer" /> gives the messages a shared order and delivers them
+        to the relevant nodes. The trade details stay encrypted.
       </>
     ),
-    evm: "This replaces the public-mempool intuition. Ordering infrastructure sees ciphertext and routing information, not plaintext calldata.",
   },
   {
     label: "Check",
-    actor: "Affected Validators and Mediator",
+    actor: "Confirming participants and Mediator",
     body: (
       <>
-        Each affected Validator decrypts only its <ConceptLink concept="transactionView" />, checks
-        authorization and current state, then confirms or rejects. The{" "}
-        <ConceptLink concept="mediator" /> coordinates those confirmations.
+        Required confirming participants check their{" "}
+        <ConceptLink concept="transactionView">views</ConceptLink>, including authorization and
+        whether Alice’s holding can still be consumed. The{" "}
+        <ConceptLink concept="mediator" /> uses the responses to issue a verdict. A node that only
+        hosts an observer for the trade can receive a view without being required to confirm it.
       </>
     ),
-    evm: "The parties affected by the transaction validate it; unrelated Validators do not replay the complete transaction.",
   },
   {
     label: "Commit",
-    actor: "Affected Validators",
+    actor: "Participating nodes",
     body: (
       <>
-        If the required confirmations succeed, the result is final and each affected Validator
-        updates its own <ConceptLink concept="acs" />. A rejection changes no ledger state.
+        In this walkthrough the Mediator approves the transfer. The old holding leaves the{" "}
+        <ConceptLink concept="acs">Active Contract Set</ConceptLink>, and Bob’s new holding becomes
+        active. Participating nodes record the effects relevant to their hosted Parties. A
+        rejection leaves the proposed contract changes unapplied.
       </>
     ),
-    evm: "There is no probabilistic reorg to wait out. Correcting a business mistake requires a new compensating transaction.",
   },
 ];
 
 const STEP3_QUIZ: QuizQuestion[] = [
   {
     id: "essential-3-sequencer",
-    question: "What is the Sequencer's main job in the simplified four-part story?",
+    question: "Two requests try to consume the same holding. What does the Sequencer do?",
     options: [
-      { id: "order", label: "Order and deliver encrypted messages." },
-      { id: "execute", label: "Execute every Daml contract and store global state." },
-      { id: "sign", label: "Hold every Party's private signing key." },
+      { id: "active", label: "Checks whether the holding is still active." },
+      { id: "verdict", label: "Collects confirmations and issues a verdict." },
+      { id: "order", label: "Gives the requests a consistent order and delivers them." },
     ],
     correctId: "order",
     explanation:
-      "The Sequencer provides consistent message ordering and delivery. Validators execute Daml-LF and validate their entitled views.",
+      "The Sequencer establishes a common order. Confirming participant nodes detect the conflict when they check the holding.",
   },
   {
     id: "essential-3-commit",
-    question: "What changes when the transaction is approved?",
+    question: "What happens to the holding contracts when the transfer commits?",
     options: [
-      { id: "acs", label: "Each affected Validator updates its private Active Contract Set." },
-      { id: "global", label: "Every node updates one globally replicated public state trie." },
-      { id: "mediator", label: "Only the Mediator stores the result." },
+      { id: "mutate", label: "Alice's original holding keeps its ID and its owner changes to Bob." },
+      { id: "replace", label: "Alice's holding is archived and a new holding for Bob becomes active." },
+      { id: "separate", label: "Both holdings stay active until Alice sends a separate archive request." },
     ],
-    correctId: "acs",
+    correctId: "replace",
     explanation:
-      "Canton has no globally replicated application state. Each affected Validator records the result for its hosted Parties.",
+      "The archive and create commit together. A Daml contract's fields stay fixed throughout its lifetime.",
   },
 ];
 
 export function Step3TransactionStory({ onSolved }: { onSolved: () => void }) {
   const [phaseIndex, setPhaseIndex] = useState(0);
   const phase = TRANSACTION_PHASES[phaseIndex];
+  const committed = phase.label === "Commit";
 
   return (
     <div className="space-y-8">
       <LessonHeader step={3} title="Follow one transaction in four beats">
-        The protocol has more internal stages, but you only need four verbs on Day 1:{" "}
-        <strong>prepare, order, check, commit</strong>.
+        Follow the bond holding from Alice to Bob. This example traces the bond side of the
+        trade and assumes the required Parties have authorized it.
       </LessonHeader>
 
       <section className="rounded-2xl border border-violet-200 bg-violet-50/60 p-5 sm:p-6">
         <p className="text-sm font-semibold uppercase tracking-wider text-violet-700">
-          One-minute consensus model
+          Before the transfer
         </p>
         <h2 className="mt-2 text-xl font-bold text-neutral-900">
-          Not every Canton node votes on every trade
+          Alice holds the bond on contract #001
         </h2>
         <p className="mt-2 max-w-3xl text-base leading-relaxed text-neutral-700">
-          Here, “consensus” means reaching one consistent transaction result. Unlike Ethereum&apos;s
-          globally replicated state, Canton uses{" "}
-          <ConceptLink concept="consensus">scoped transaction agreement</ConceptLink>: only the
-          Validators affected by the private transaction validate its permitted views.
-        </p>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-violet-200 bg-white p-4">
-            <div className="flex items-center gap-2 font-semibold text-neutral-900">
-              <Network className="h-4 w-4 text-violet-700" />
-              1. Establish order
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-              The Sequencer gives the encrypted messages a consistent order and delivers them.
-            </p>
-          </div>
-          <div className="rounded-xl border border-violet-200 bg-white p-4">
-            <div className="flex items-center gap-2 font-semibold text-neutral-900">
-              <ShieldAlert className="h-4 w-4 text-violet-700" />
-              2. Validate privately
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-              Each affected Validator checks only the transaction view it is allowed to decrypt.
-            </p>
-          </div>
-          <div className="rounded-xl border border-violet-200 bg-white p-4">
-            <div className="flex items-center gap-2 font-semibold text-neutral-900">
-              <CheckCircle2 className="h-4 w-4 text-violet-700" />
-              3. Decide once
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-              The Mediator combines confirmations into one approve-or-reject outcome for everyone
-              affected.
-            </p>
-          </div>
-        </div>
-
-        <p className="mt-4 rounded-xl bg-white p-4 text-sm leading-relaxed text-neutral-700">
-          <strong className="text-neutral-900">EVM bridge:</strong> Ethereum reaches a network-wide
-          result over shared public state. Canton reaches a consistent result among the parties
-          affected by this private transaction.
+          <ConceptLink concept="immutability">A Daml contract’s fields are fixed</ConceptLink> once
+          it is created. This transfer archives Alice’s holding and creates a holding for Bob
+          with a fresh ID. Select each stage to see when those changes take effect.
         </p>
       </section>
 
@@ -469,6 +436,7 @@ export function Step3TransactionStory({ onSolved }: { onSolved: () => void }) {
               key={item.label}
               type="button"
               onClick={() => setPhaseIndex(index)}
+              aria-pressed={phaseIndex === index}
               className={
                 phaseIndex === index
                   ? "rounded-xl border border-neutral-900 bg-neutral-900 px-3 py-3 text-left text-white"
@@ -489,12 +457,33 @@ export function Step3TransactionStory({ onSolved }: { onSolved: () => void }) {
             <h2 className="mt-1 text-2xl font-bold text-neutral-900">{phase.label}</h2>
           </div>
           <p className="text-base leading-relaxed text-neutral-700">{phase.body}</p>
-          <p className="rounded-xl bg-neutral-50 p-4 text-sm leading-relaxed text-neutral-600">
-            <strong className="text-neutral-900">EVM bridge:</strong> {phase.evm}
-          </p>
-          <p className="text-sm text-neutral-500">Beat {phaseIndex + 1} of 4</p>
+          <figure aria-live="polite">
+            <figcaption className="mb-2 text-sm font-semibold text-neutral-600">
+              Committed ledger state for this transfer
+            </figcaption>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className={committed ? "rounded-xl bg-neutral-100 p-4" : "rounded-xl bg-emerald-50 p-4"}>
+                <p className="font-semibold text-neutral-900">Alice’s holding · #001</p>
+                <p className="mt-1 text-sm text-neutral-700">{committed ? "Archived" : "Active"}</p>
+              </div>
+              <div className={committed ? "rounded-xl bg-emerald-50 p-4" : "rounded-xl bg-neutral-100 p-4"}>
+                <p className="font-semibold text-neutral-900">Bob’s holding</p>
+                <p className="mt-1 text-sm text-neutral-700">{committed ? "Active · #002" : "Not yet created"}</p>
+              </div>
+            </div>
+          </figure>
         </div>
       </div>
+
+      <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+        <h2 className="text-xl font-bold text-neutral-900">Why the order matters</h2>
+        <p className="mt-2 text-base leading-relaxed text-neutral-700">
+          Imagine two transfer requests reference the same holding, #001. The Sequencer gives both
+          requests a shared order. During <ConceptLink concept="consensus">confirmation</ConceptLink>,
+          participant nodes check whether the holding is still active and whether another
+          transaction has locked it. At most one request can commit and consume #001.
+        </p>
+      </section>
 
       <ConceptPrimer concepts={["consensus", "ledgerApi", "transactionView", "acs"]} />
       <DeepDive title="is Canton consensus BFT?">
@@ -504,9 +493,8 @@ export function Step3TransactionStory({ onSolved }: { onSolved: () => void }) {
           </p>
           <ul className="space-y-3">
             <li>
-              <strong className="text-neutral-900">Transaction confirmation:</strong> affected
-              Validators check their private views, and the Mediator coordinates one transaction
-              outcome. This is the Day 1 model above.
+              <strong className="text-neutral-900">Transaction confirmation</strong> uses responses
+              from required confirming participants to reach one transaction verdict.
             </li>
             <li>
               <strong className="text-neutral-900">Synchronizer ordering:</strong> independently
@@ -528,7 +516,7 @@ export function Step3TransactionStory({ onSolved }: { onSolved: () => void }) {
           <ul className="space-y-2">
             <li><strong className="text-neutral-900">Prepare:</strong> submit and interpret.</li>
             <li><strong className="text-neutral-900">Order:</strong> build encrypted views and sequence them.</li>
-            <li><strong className="text-neutral-900">Check:</strong> affected-party validation and mediated confirmation.</li>
+            <li><strong className="text-neutral-900">Check:</strong> required confirmations and the Mediator’s verdict.</li>
             <li><strong className="text-neutral-900">Commit:</strong> record approved effects or discard a rejection.</li>
           </ul>
           <p>
@@ -538,7 +526,7 @@ export function Step3TransactionStory({ onSolved }: { onSolved: () => void }) {
           </p>
         </div>
       </DeepDive>
-      <KeyTakeaway>Prepare locally. Order encrypted messages. Check with affected Parties. Commit once.</KeyTakeaway>
+      <KeyTakeaway>Once the transfer commits, Alice’s holding is archived and Bob’s new holding is active.</KeyTakeaway>
       <SectionQuiz questions={STEP3_QUIZ} onAllCorrect={onSolved} />
     </div>
   );
@@ -551,14 +539,14 @@ const VISIBILITY_ACTORS: Record<
   { label: string; sees: string; hidden: string; nothing?: boolean }
 > = {
   alice: {
-    label: "Alice's Validator",
-    sees: "The transaction views Alice is entitled to validate, including contract data relevant to her role.",
-    hidden: "Private sibling views that do not involve Alice.",
+    label: "Alice's participant node",
+    sees: "The views Alice is entitled to see, including the transfer and the replacement holding it creates.",
+    hidden: "Other views outside the actions and consequences visible to Alice.",
   },
   bob: {
-    label: "Bob's Validator",
-    sees: "Bob's entitled transaction view, such as the asset contract created for Bob.",
-    hidden: "A separate fee or agreement view where Bob is not a signatory, observer, or relevant controller.",
+    label: "Bob's participant node",
+    sees: "The parts visible to Bob, including the creation of his new holding.",
+    hidden: "Alice’s other holdings outside this trade.",
   },
   sequencer: {
     label: "Sequencer",
@@ -571,7 +559,7 @@ const VISIBILITY_ACTORS: Record<
     hidden: "The plaintext trade terms and complete application transaction.",
   },
   citi: {
-    label: "Citi's unrelated Validator",
+    label: "Citi's participant node",
     sees: "Nothing about this transaction because none of Citi's hosted Parties is entitled to a view.",
     hidden: "The payload, amount, private Parties, and contract data.",
     nothing: true,
@@ -580,43 +568,40 @@ const VISIBILITY_ACTORS: Record<
 
 const STEP4_QUIZ: QuizQuestion[] = [
   {
-    id: "essential-4-stakeholder",
-    question: "For a Daml contract, which Parties are its contract stakeholders?",
+    id: "essential-4-observer",
+    question: "A regulator is added as an observer on the trade. What does that role give them?",
     options: [
-      { id: "roles", label: "Its signatories and observers." },
-      { id: "network", label: "Every Party connected to the Canton Network." },
-      { id: "controllers", label: "Every controller of every choice, permanently." },
+      { id: "settle", label: "The right to exercise the trade's settlement choice." },
+      { id: "approve", label: "A required approval when the trade contract is created." },
+      { id: "see", label: "Visibility of the trade contract as a stakeholder." },
     ],
-    correctId: "roles",
+    correctId: "see",
     explanation:
-      "A contract's stakeholders are its signatories and observers. A controller is authorized for a particular choice and may be entitled to information about that action, but control alone is not a permanent stakeholder role.",
+      "Observers and signatories are contract stakeholders. Visibility and the authority to exercise a choice are separate.",
   },
   {
     id: "essential-4-sequencer",
     question: "Can the Sequencer read the $100 million trade amount?",
     options: [
       { id: "no", label: "No. It orders encrypted messages without reading the contract payload." },
-      { id: "yes", label: "Yes. It executes Daml-LF before ordering messages." },
-      { id: "request", label: "Yes, whenever an unrelated Validator asks for the amount." },
+      { id: "yes", label: "Yes. It reads the amount to choose which nodes receive the view." },
+      { id: "request", label: "Yes. The Mediator includes the amount in its verdict." },
     ],
     correctId: "no",
     explanation:
       "The Sequencer needs routing and ordering information, but the application payload remains encrypted from it.",
   },
   {
-    id: "essential-4-citi",
-    question: "What does Citi's unrelated Validator receive for Alice and Bob's private transaction?",
+    id: "essential-4-consequences",
+    question: "Alice can see the transfer action that creates Bob's holding. What else can she learn?",
     options: [
-      {
-        id: "nothing",
-        label: "No transaction view: no Citi Party is a signatory, observer, or relevant controller.",
-      },
-      { id: "full", label: "The full transaction so it can replay it." },
-      { id: "amount", label: "The amount and Party names, but not the contract code." },
+      { id: "all-holdings", label: "The contents of every bond holding Bob owns." },
+      { id: "creation", label: "The creation of Bob's holding as a consequence of the transfer." },
+      { id: "verdict", label: "Only that the transfer was approved, with no details about its effects." },
     ],
-    correctId: "nothing",
+    correctId: "creation",
     explanation:
-      "Canton does not broadcast private application transactions to unrelated Validators.",
+      "A Party that sees an action can see the actions it causes, including the creation of a contract for someone else.",
   },
 ];
 
@@ -638,45 +623,41 @@ export function Step4Visibility({ onSolved }: { onSolved: () => void }) {
       </LessonHeader>
 
       <section className="rounded-2xl border-2 border-neutral-900 bg-white p-5 sm:p-6">
-        <p className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
-          Remove the buzzword first
-        </p>
-        <h2 className="mt-2 text-xl font-bold text-neutral-900">
-          A stakeholder is a contract role—not everyone on the network
-        </h2>
+        <h2 className="text-xl font-bold text-neutral-900">What is a contract stakeholder?</h2>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-neutral-700">
           A <ConceptLink concept="stakeholder">contract stakeholder</ConceptLink> is a Party named
           as a <ConceptLink concept="signatory">signatory</ConceptLink> or{" "}
-          <ConceptLink concept="observer">observer</ConceptLink> on that contract. Stakeholders have
-          an ongoing relationship with the contract and receive disclosures associated with their
-          role.
+          <ConceptLink concept="observer">observer</ConceptLink> on that contract. A Party can fill
+          more than one role.
         </p>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-neutral-50 p-4">
-            <p className="font-semibold text-neutral-900">Signatory</p>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-              Must authorize contract creation and protects its lifecycle.
-            </p>
-          </div>
-          <div className="rounded-xl bg-neutral-50 p-4">
-            <p className="font-semibold text-neutral-900">Observer</p>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-              Can see the contract but gains no automatic authority to act.
-            </p>
-          </div>
-          <div className="rounded-xl bg-neutral-50 p-4">
-            <p className="font-semibold text-neutral-900">Controller</p>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-              May exercise one specific choice. Control alone does not make the Party a permanent
-              stakeholder, but it can entitle the Party to information about that action.
-            </p>
-          </div>
-        </div>
+        <table className="mt-4 w-full text-left text-sm leading-relaxed">
+          <thead className="border-b border-neutral-200 text-neutral-900">
+            <tr>
+              <th scope="col" className="py-2 pr-3">Role</th>
+              <th scope="col" className="py-2">What it grants or requires</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-200 text-neutral-700">
+            <tr>
+              <th scope="row" className="py-2.5 pr-3 font-semibold"><ConceptLink concept="signatory" /></th>
+              <td className="py-2.5">Sees the contract. Its authority is required to create it.</td>
+            </tr>
+            <tr>
+              <th scope="row" className="py-2.5 pr-3 font-semibold"><ConceptLink concept="observer" /></th>
+              <td className="py-2.5">Sees the contract. Authority to act comes from a separate role.</td>
+            </tr>
+            <tr>
+              <th scope="row" className="py-2.5 pr-3 font-semibold"><ConceptLink concept="controller" /></th>
+              <td className="py-2.5">Authorizes a specific choice. Stakeholder status comes from being a signatory or observer.</td>
+            </tr>
+          </tbody>
+        </table>
 
         <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
-          <strong>Auditor habit:</strong> do not stop at “Who are the stakeholders?” Ask exactly who
-          is a signatory, who is an observer, and who controls the choice being exercised.
+          <strong>Follow the effects.</strong> When Alice sees the transfer action, she can also
+          see that it creates Bob’s replacement holding. Audit who can see the action and{" "}
+          <ConceptLink concept="actionConsequences">what the action reveals</ConceptLink>.
         </p>
       </section>
 
@@ -689,10 +670,9 @@ export function Step4Visibility({ onSolved }: { onSolved: () => void }) {
             Alice sells Bob a $100 million bond
           </h2>
           <p className="mt-2 max-w-3xl text-base leading-relaxed text-neutral-600">
-            This is a simplified teaching example. Assume Alice and Bob are both signatories on the
-            bilateral trade contract. Citi is connected to the same Canton Network, but no
-            Citi-hosted <ConceptLink concept="party">Party</ConceptLink> is a signatory, observer, or
-            controller of the action.
+            Assume Alice and Bob are both signatories on the trade contract. Citi is connected
+            to the same network. The actions and their consequences in this trade are visible to
+            Alice and Bob’s Parties.
           </p>
         </div>
 
@@ -703,8 +683,8 @@ export function Step4Visibility({ onSolved }: { onSolved: () => void }) {
               Alice and Bob
             </div>
             <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-              Their Parties are signatories, so their Validators receive the transaction views
-              needed to validate their part of the trade.
+              Their Parties are signatories. Their participant nodes receive the views those
+              Parties are entitled to see.
             </p>
           </div>
           <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
@@ -723,8 +703,7 @@ export function Step4Visibility({ onSolved }: { onSolved: () => void }) {
               Citi
             </div>
             <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-              Citi&apos;s Validator is online, but it hosts no Party with a role in this trade. It
-              receives no transaction view merely because it joined the network.
+              Citi&apos;s node hosts no Party entitled to see this trade, so it receives no view.
             </p>
           </div>
         </div>
@@ -745,11 +724,9 @@ export function Step4Visibility({ onSolved }: { onSolved: () => void }) {
                 The Canton rule
               </p>
               <p className="mt-2 text-sm leading-relaxed text-neutral-700">
-                Transaction data is distributed on a need-to-know basis. An affected Validator gets
-                only the{" "}
-                <ConceptLink concept="transactionView">transaction view</ConceptLink> its hosted
-                Party is entitled to through its signatory, observer, or relevant controller role;
-                an unrelated Validator gets no view.
+                The network delivers a{" "}
+                <ConceptLink concept="transactionView">transaction view</ConceptLink> to nodes
+                whose hosted Parties are entitled to see those actions or their consequences.
               </p>
             </div>
           </div>
@@ -826,13 +803,13 @@ export function Step4Visibility({ onSolved }: { onSolved: () => void }) {
         <p>
           A multi-party transaction is a tree of actions. Canton decomposes the tree into encrypted{" "}
           <ConceptLink concept="transactionView">views</ConceptLink> for groups of entitled Parties.
-          A Party receives the plaintext branches it is entitled to validate, while private sibling
+          A Party receives the plaintext branches it is entitled to see, while private sibling
           branches remain hidden.
         </p>
       </DeepDive>
       <KeyTakeaway>
-        Affected Validators see entitled views. The Synchronizer coordinates encrypted traffic.
-        Unrelated Validators receive no view.
+        Check who sees each action and the changes it causes. The Synchronizer coordinates the
+        trade using encrypted messages and confirmation data.
       </KeyTakeaway>
       <VideoLauncherCard video={DAY1_VIDEOS.transactionTrees} />
       <SectionQuiz questions={STEP4_QUIZ} onAllCorrect={onSolved} />
@@ -843,11 +820,11 @@ export function Step4Visibility({ onSolved }: { onSolved: () => void }) {
 const STEP5_QUIZ: QuizQuestion[] = [
   {
     id: "essential-5-auth",
-    question: "A Transfer choice is controlled by the wrong Party. Which audit bucket is this?",
+    question: "Bob can read Alice’s holding and unexpectedly transfer it before they agree. What do you check first?",
     options: [
-      { id: "authorization", label: "Broken authorization." },
-      { id: "gas", label: "Gas optimization." },
-      { id: "sequencer", label: "Sequencer consensus failure." },
+      { id: "visibility", label: "Which Parties receive the holding as observers." },
+      { id: "authorization", label: "Who has authority to exercise the Transfer choice." },
+      { id: "accounting", label: "Whether the transfer preserves the bond quantity." },
     ],
     correctId: "authorization",
     explanation:
@@ -855,13 +832,13 @@ const STEP5_QUIZ: QuizQuestion[] = [
   },
   {
     id: "essential-5-privacy",
-    question: "A regulator is accidentally omitted as an Observer and cannot inspect a loan. Which bucket is this?",
+    question: "A regulator should be able to read the terms of a loan. Which role fits that requirement?",
     options: [
-      { id: "visibility", label: "Visibility and disclosure design." },
-      { id: "reentrancy", label: "EVM reentrancy." },
-      { id: "traffic", label: "Canton Coin traffic pricing." },
+      { id: "controller", label: "Controller of the loan’s repayment choice." },
+      { id: "signatory", label: "Signatory whose authority is required to create the loan." },
+      { id: "observer", label: "Observer on the loan contract." },
     ],
-    correctId: "visibility",
+    correctId: "observer",
     explanation:
       "Observers are part of the privacy model. Missing or excessive Observers can block required access or leak data.",
   },
@@ -869,13 +846,25 @@ const STEP5_QUIZ: QuizQuestion[] = [
     id: "essential-5-workflow",
     question: "A trade reaches a state from which no authorized Party can complete or cancel it. Which bucket is this?",
     options: [
-      { id: "workflow", label: "Broken workflow state." },
-      { id: "mempool", label: "Public mempool sandwiching." },
-      { id: "opcode", label: "Opcode-level gas griefing." },
+      { id: "workflow", label: "Workflow state, because there is no safe path forward." },
+      { id: "visibility", label: "Visibility, because each Party needs a broader transaction view." },
+      { id: "ordering", label: "Ordering, because the trade needs a different Sequencer." },
     ],
     correctId: "workflow",
     explanation:
       "A state with no safe authorized next action can strand assets or obligations.",
+  },
+  {
+    id: "essential-5-conservation",
+    question: "An authorized transfer archives one holding and creates two active holdings, each for the original quantity. What failed?",
+    options: [
+      { id: "authorization", label: "The authorization rule for who may request a transfer." },
+      { id: "conservation", label: "The business rule that a transfer preserves the quantity held." },
+      { id: "ordering", label: "The Sequencer rule for keeping concurrent requests in order." },
+    ],
+    correctId: "conservation",
+    explanation:
+      "Both outputs came from one transaction. The app must enforce conservation when it creates replacement holdings.",
   },
 ];
 
@@ -883,8 +872,8 @@ export function Step5AuditorTakeaways({ onSolved }: { onSolved: () => void }) {
   return (
     <div className="space-y-8">
       <LessonHeader step={5} title="Think like a Canton auditor">
-        Start with three questions: who can act, who can see, and can the workflow always reach a
-        safe next state?
+        Review who can act, who can see, whether the workflow can finish safely, and whether the
+        assets still add up.
       </LessonHeader>
 
       <div className="grid gap-4">
@@ -907,10 +896,10 @@ export function Step5AuditorTakeaways({ onSolved }: { onSolved: () => void }) {
           </div>
           <p className="mt-3 text-base leading-relaxed text-neutral-600">
             Check whether every required Party can see the contract and whether an unintended{" "}
-            <ConceptLink concept="observer" /> receives confidential data.
+            <ConceptLink concept="observer" /> receives confidential data. Include the contracts
+            each visible action creates or archives.
           </p>
         </div>
-
         <div className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="flex items-center gap-3">
             <Workflow className="h-5 w-5 text-violet-700" />
@@ -919,6 +908,15 @@ export function Step5AuditorTakeaways({ onSolved }: { onSolved: () => void }) {
           <p className="mt-3 text-base leading-relaxed text-neutral-600">
             Trace proposal, acceptance, settlement, cancellation, timeout, and recovery paths. Look
             for assets or obligations that can become stuck because no authorized next action remains.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+          <h2 className="text-lg font-bold text-neutral-900">Business invariants</h2>
+          <p className="mt-3 text-base leading-relaxed text-neutral-600">
+            Check the rules that must hold after every successful action. In the bond example,
+            the replacement holding should represent the same quantity as the archived holding.
+            The contract logic has to enforce that rule.
           </p>
         </div>
       </div>
@@ -979,10 +977,10 @@ export function Step5AuditorTakeaways({ onSolved }: { onSolved: () => void }) {
           Day 1 finish line
         </div>
         <ul className="mt-4 space-y-2 text-base text-emerald-950/80">
-          <li>Explain: Parties act, Validators execute, Synchronizers coordinate.</li>
+          <li>Explain how Parties, participant nodes, and Synchronizers fit together.</li>
           <li>Trace: prepare, order, check, commit.</li>
-          <li>State what affected Validators, the Synchronizer, and unrelated Validators see.</li>
-          <li>Name the first audit buckets: authorization, visibility, and workflow state.</li>
+          <li>Explain what the participant nodes, Sequencer, and Mediator can see.</li>
+          <li>Check authorization, visibility, workflow state, and business invariants.</li>
         </ul>
       </div>
 
